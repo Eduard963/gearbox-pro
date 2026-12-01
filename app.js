@@ -26,6 +26,50 @@ a.click();
 a.remove();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 };$('#addCar').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));setCars([...getCars(),d]);render();};c.querySelectorAll('.table tbody tr').forEach((row,i)=>{const cell=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='btn secondary';btn.textContent='Удалить';btn.onclick=()=>{if(confirm('Удалить этот автомобиль?')){const list=getCars();list.splice(i,1);setCars(list);render()}};cell.appendChild(btn);row.appendChild(cell)})}
+if(page==='reminders'){
+const cars=getCars(), reminders=getReminders();
+c.innerHTML=cars.length?`
+<div class="card" style="margin-bottom:15px">
+<h2>Добавить напоминание о ТО</h2>
+<form id="reminderForm" class="form-grid">
+<label class="field">Автомобиль
+<select name="carIndex" required>
+${cars.map((car,i)=>`<option value="${i}">${esc(car.make)} ${esc(car.plate||'')}</option>`).join('')}
+</select>
+</label>
+<label class="field">Что нужно сделать
+<input name="task" required placeholder="Например, заменить масло">
+</label>
+<label class="field">Пробег, км
+<input name="mileage" type="number" min="0" placeholder="Например, 120000">
+</label>
+<label class="field">Дата обслуживания
+<input name="date" type="date">
+</label>
+<div><button class="btn">Сохранить напоминание</button></div>
+</form>
+<p>Укажи пробег и/или дату.</p>
+</div>
+${reminders.length?`<div class="card"><h2>Запланированное ТО</h2>${reminders.map((r,i)=>`<div class="item"><div class="item-icon">🔔</div><div><b>${esc(r.task)}</b><small>${esc(r.carName)} ${esc(r.carPlate)} · ${r.mileage?'Пробег: '+esc(r.mileage)+' км':''} ${r.date?' · Дата: '+esc(r.date):''}</small></div><button class="btn secondary" data-remove-reminder="${i}">Удалить</button></div>`).join('')}</div>`:'<div class="empty">Напоминаний пока нет.</div>'}
+`:'<div class="empty">Сначала добавь автомобиль в разделе «Автомобили».</div>';
+const form=$('#reminderForm');
+if(form)form.onsubmit=e=>{
+e.preventDefault();
+const d=Object.fromEntries(new FormData(form));
+if(!d.mileage&&!d.date){alert('Укажи пробег и/или дату обслуживания.');return;}
+const car=cars[Number(d.carIndex)];
+const list=getReminders();
+list.push({carName:car.make||'Автомобиль',carPlate:car.plate||'',task:d.task,mileage:d.mileage,date:d.date});
+setReminders(list);
+render();
+};
+c.querySelectorAll('[data-remove-reminder]').forEach(btn=>btn.onclick=()=>{
+const list=getReminders();
+list.splice(Number(btn.dataset.removeReminder),1);
+setReminders(list);
+render();
+});
+}
 if(page==='orders')c.innerHTML=`<div class="section-head"><h2>${t('ordersTitle')}</h2><button class="btn" onclick="alert('${t('demoNotice').replace(/'/g,"")}')">＋ ${t('newOrder')}</button></div><div class="empty">${t('noOrders')}<p>${t('demoNotice')}</p></div>`;
 if(page==='diagnostics')c.innerHTML=`<div class="card"><h2>${t('diagTitle')}</h2><div class="form-grid"><label class="field">VIN<input placeholder="${t('vinHint')}" maxlength="17"></label><label class="field">${t('code')}<input placeholder="P0700"></label></div><button class="btn" style="margin-top:14px" onclick="alert('${t('diagNote').replace(/'/g,"")}')">${t('search')}</button><p>${t('diagNote')}</p></div>`;
 if(page==='knowledge')c.innerHTML=`<div class="card"><h2>${t('kbTitle')}</h2><p>${t('kbNote')}</p><div class="grid"><div class="item">⚙️ ${t('transmission')}</div><div class="item">🔧 ${t('engine')}</div><div class="item">⚡ ECU / TCU / CAN</div><div class="item">🛞 ABS / ESP</div></div></div>`;
