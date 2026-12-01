@@ -6,6 +6,8 @@ en:{workspace:'Workspace',personal:'Personal mechanic',workshop:'Workshop',dashb
 };
 const t=k=>dict[lang][k]||dict.en[k]||k;
 const getCars=()=>JSON.parse(localStorage.gbCars||'[]');const setCars=x=>localStorage.gbCars=JSON.stringify(x);
+const getReminders=()=>JSON.parse(localStorage.gbReminders||'[]');
+const setReminders=x=>localStorage.gbReminders=JSON.stringify(x);
 function setMode(){document.body.classList.toggle('workshop',mode==='workshop');$('#mode').value=mode;$('.profile small').textContent=mode==='workshop'?t('workshopAccount'):t('personalAccount')}
 function translate(){document.documentElement.lang=lang;$('#language').value=lang;$('#mode option[value=personal]').textContent=t('personal');$('#mode option[value=workshop]').textContent=t('workshop');document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));render()}
 function go(p){page=p;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();$('#crumb').textContent=p.toUpperCase();$('.sidebar').classList.remove('open')}
